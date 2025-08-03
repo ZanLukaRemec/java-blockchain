@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+    bootstrap-node:
+        build: .
+        container_name: bootstrap-node
+        ports:
+            - "8001:8001"
+        command: "8001"
+        stdin_open: true
+        tty: true
+        healthcheck:
+            test: ["CMD", "nc", "-z", "localhost", "8001"]
+            interval: 5s
+            timeout: 10s
+            retries: 5
+
+    peer-node:
+        build: .
+        depends_on:
+            bootstrap-node:
+                condition: service_healthy
+        command: "8002 bootstrap-node:8001"
+        stdin_open: true
+        tty: true
